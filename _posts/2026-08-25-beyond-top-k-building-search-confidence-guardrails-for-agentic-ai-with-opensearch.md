@@ -196,7 +196,7 @@ POST /index/_search?search_pipeline=nlp-search-pipeline
 }
 ```
 
-With the `[0.3, 0.7]` weights shown earlier, a document returned by only one subquery scores at most 0.3 or 0.7, so a floor of 0.75 keeps only documents that both subqueries returned. Set the floor with your pipeline weights in mind.
+With the `[0.3, 0.7]` weights shown earlier, a document returned by only one subquery scores at most 0.3 or 0.7, so a floor of 0.75 keeps only documents that both subqueries returned. Set the floor with your pipeline weights in mind. Because min-max scores are relative to the returned set, the floor can still pass the best document of a set that contains no good answer: a document that ranks first in both subqueries scores 1.0 whatever its raw scores are. Treat `min_score` as a coarse filter that you tune on judged queries, not as a substitute for the confidence thresholds in the table above.
 
 One limitation to keep in mind: `min_score` works on hybrid queries only when results are sorted by `_score` or no sort is specified. If you add a `sort` clause on another field, for example to factor freshness or authority into ordering, the request returns an error, and a field-sorted hybrid query returns `"_score": null` for every hit, which leaves the confidence function without per-hit scores. Keep the default score ordering and apply freshness and authority as agent-layer signals instead. In versions earlier than 3.5, `min_score` is not applied to the normalized scores (depending on the version, it is either ignored or applied on each shard to the sum of a document's raw subquery scores before normalization), so leave it out of hybrid requests. In both cases, enforce the threshold in the agent orchestration layer instead:
 
