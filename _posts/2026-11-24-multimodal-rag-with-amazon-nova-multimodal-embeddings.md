@@ -8,19 +8,20 @@ categories:
   - technical-posts
 meta_keywords: OpenSearch, Amazon Nova Multimodal Embeddings, multimodal search, video search, image search, audio embeddings, cross-modal search, neural query, Amazon Bedrock, vector search
 meta_description: Learn how Amazon Nova Multimodal Embeddings lets OpenSearch embed text, images, video, and audio in one vector space, and how to search video and images using a text description.
+excerpt: Use Amazon Nova Multimodal Embeddings in OpenSearch to search video and images by text description, with no captions or tags required.
 ---
 
-OpenSearch supports the Amazon Nova Multimodal Embeddings model on Amazon Bedrock. Nova embeds text, document images, images, video, and audio into a single semantic space. Because every content type shares the same vector space, a text description can be compared directly with a video or an image. This makes it possible to search media by what it shows, even when the media has no captions, tags, or other text.
+OpenSearch supports the Amazon Nova Multimodal Embeddings model on Amazon Bedrock. The Nova Multimodal Embeddings model embeds text, document images, images, video, and audio into a single semantic space. Because every content type shares the same vector space, you can compare a text description directly with a video or an image. As a result, you can search media by its content, even when the media has no captions, tags, or other text.
 
-Previously, multimodal search in OpenSearch covered text and images. With Nova, you can also index and search video and audio, using the same ingest pipelines and `neural` queries that you already use for semantic search.
+Previously, multimodal search in OpenSearch supported text and images. The Nova Multimodal Embeddings model adds video and audio, which you can index and search using the same ingest pipelines and `neural` queries that you use for semantic search.
 
 In this post, we'll show you how to search a small stock media library by describing the content that you need.
 
-## Example: Find stock footage by describing it
+## Searching stock footage by description
 
-For this example, we created an index containing nine royalty-free files from free stock media libraries: four short videos (hot air balloons at sunrise, fireworks at night, waves on a beach, and night traffic) and five images (two hot air balloon photos, a decorated tree, a beach, and an empty street at night). Each document stores only a file name and the Nova embeddings generated from the media. There are no descriptions or tags, so every match is based on the content of the video or image.
+For this example, we created an index containing nine royalty-free files from free stock media libraries: four short videos (hot air balloons at sunrise, fireworks at night, waves on a beach, and night traffic) and five images (two hot air balloon photos, a decorated tree, a beach, and an empty street at night). Each document stores only a file name and the embeddings that the Nova Multimodal Embeddings model generated from the media. There are no descriptions or tags, so every match is based on the content of the video or image.
 
-The setup uses one Nova model for each modality and an ingest pipeline with one `text_embedding` processor for each media field:
+The setup uses one Nova Multimodal Embeddings model for each modality and an ingest pipeline that contains one `text_embedding` processor for each media field:
 
 ```json
 PUT /_ingest/pipeline/stock-media-pipeline
@@ -33,11 +34,11 @@ PUT /_ingest/pipeline/stock-media-pipeline
 }
 ```
 
-When you index a document containing a Base64-encoded `video` or `image` field, the pipeline generates the embedding and then removes the original media. For the complete setup, including the model connectors and the index mapping, see the [tutorial](https://docs.opensearch.org/latest/tutorials/vector-search/semantic-search/multimodal-search-nova/).
+When you index a document containing a Base64-encoded `video` or `image` field, the pipeline generates the embedding and then removes the original media. For the complete setup, including the model connectors and the index mapping, see [Multimodal search using Amazon Nova Multimodal Embeddings](https://docs.opensearch.org/latest/tutorials/vector-search/semantic-search/multimodal-search-nova/).
 
 ### Search videos using text
 
-The following query searches the video embeddings using a text description:
+The following query searches the video embeddings using a text description. The `model_id` is the ID of a text query model configured for video retrieval:
 
 ```json
 GET /stock-media/_search
@@ -56,7 +57,7 @@ GET /stock-media/_search
 }
 ```
 
-The fireworks video is the top result. The query searches only the video embeddings, not the file names, so the match comes entirely from the video content:
+The query searches only the video embeddings, so the file names that describe the content don't affect the ranking. The fireworks video is the top result:
 
 ```json
 "hits": [
@@ -68,13 +69,13 @@ The fireworks video is the top result. The query searches only the video embeddi
 
 ### Search images using text
 
-The same approach works for images. Searching the `image_embedding` field for "hot air balloon in the sky" returns both balloon photos as the top two results, and "a quiet road at night" returns the empty street. To search using an image, video, or audio file instead of text, pass the Base64-encoded file in `query_text` and use a model for that modality.
+You can use the same approach to search images. Searching the `image_embedding` field for "hot air balloon in the sky" returns both balloon photos as the top two results, and searching for "a quiet road at night" returns the empty street photo first. To search using an image, video, or audio file instead of text, pass the Base64-encoded file in `query_text` and use a query model for that modality.
 
 ## Choosing an embedding purpose
 
-Nova lets you set an `embeddingPurpose` for each request. For search, Nova recommends different purposes for the two sides of the search:
+Each request to the Nova Multimodal Embeddings model includes an embedding purpose (`embeddingPurpose`), which specifies how the embedding is used. For search, the `GENERIC_INDEX` purpose produces embeddings optimized for indexing, and each retrieval purpose produces embeddings optimized for queries that search a specific content type:
 
-| Use | Purpose |
+| Content | Embedding purpose |
 | :--- | :--- |
 | Content that you index (any modality) | `GENERIC_INDEX` |
 | Queries that search text | `TEXT_RETRIEVAL` |
@@ -84,22 +85,24 @@ Nova lets you set an `embeddingPurpose` for each request. For search, Nova recom
 | Queries that search audio | `AUDIO_RETRIEVAL` |
 | Queries that search a field containing mixed modalities | `GENERIC_RETRIEVAL` |
 
-A `neural` query calls its model with the parameters configured in the model's connector, so the purpose can't be changed for each request. To follow this recommendation, register a separate query model, using the same connector settings but a retrieval purpose. In the preceding example, `your_text_to_video_query_model_id` is a text model that uses `VIDEO_RETRIEVAL`.
+A `neural` query calls its model with the parameters configured in the model's connector, so you can't change the purpose for each request. To use a retrieval purpose for queries, register a separate query model that has the same connector settings except for `embeddingPurpose`. In the preceding example, `your_text_to_video_query_model_id` is a text model that uses `VIDEO_RETRIEVAL`.
 
-We compared the query models with the indexing models on our nine files. Both returned the correct file first for every query. The query models consistently produced a wider gap between the correct result and the next result. For the fireworks query, the top two scores were 0.502 and 0.385 using `VIDEO_RETRIEVAL`, compared with 0.426 and 0.375 using `GENERIC_INDEX`. In a small library, reusing the indexing model works. As your library grows and contains more similar content, query models can help separate close matches.
+We compared the query models with the indexing models on our nine files. Both returned the correct file first for every query. The query models consistently produced a wider gap between the correct result and the next result. For the fireworks query, the top two scores were 0.502 and 0.385 using `VIDEO_RETRIEVAL`, compared with 0.426 and 0.375 using `GENERIC_INDEX`. In a library this size, reusing the indexing models returned the same top results. In larger libraries with more similar content, the wider gap might help separate close matches.
 
-## Things to know
+## Requirements and limitations
 
-- **One model per modality**: Each Nova request accepts one content type, so you create a connector for each modality that you use. Starting with OpenSearch 3.5, you can instead use a single unified connector.
-- **Media queries use `query_text`**: The `query_image` field doesn't work with Nova's per-modality connectors.
+Consider the following when you configure the Nova Multimodal Embeddings model in OpenSearch:
+
+- **Connector options**: In OpenSearch 3.5 and later, you can use a single unified connector, which reads the modality from the input field name (`text`, `image`, `video`, or `audio`). In earlier versions, create a connector for each modality that you use. The example in this post uses connectors for individual modalities.
+- **Media queries use `query_text`**: The connectors for individual modalities don't support the `query_image` field. Pass Base64-encoded media in `query_text` instead.
 - **One format per connector**: Each connector specifies one image, video, or audio format. Convert your media to a single format or create a model for each format.
 - **Input limits**: Synchronous requests accept up to 30 seconds of video or audio and up to 25 MB of inline content after Base64 encoding. Split longer files before ingestion.
-- **Versions**: Nova support is available in OpenSearch 3.3 and later and in Amazon OpenSearch Service 2.17 and later. On Amazon OpenSearch Service, the dedicated audio pre-processing function requires version 3.3; for earlier versions, see the tutorial.
+- **Versions**: Support for the Nova Multimodal Embeddings model is available in OpenSearch 3.3 and later and in Amazon OpenSearch Service 2.17 and later. On Amazon OpenSearch Service, the `audio_embedding` preprocessing function requires version 3.3 or later. For earlier versions, see [Using Amazon OpenSearch Service](https://docs.opensearch.org/latest/tutorials/vector-search/semantic-search/multimodal-search-nova/#using-amazon-opensearch-service).
 
 ## Next steps
 
-- To set up multimodal search with Nova step by step, including optional retrieval-augmented generation (RAG), see [Multimodal search using Amazon Nova Multimodal Embeddings](https://docs.opensearch.org/latest/tutorials/vector-search/semantic-search/multimodal-search-nova/).
-- For all connector options, including the unified connector, see the [Nova Multimodal Embeddings connector blueprint](https://github.com/opensearch-project/ml-commons/blob/main/docs/remote_inference_blueprints/bedrock_connector_nova_multimodal_model_blueprint.md).
-- For details about embedding purposes and input limits, see the [Nova embeddings request schema](https://docs.aws.amazon.com/nova/latest/userguide/embeddings-schema.html).
+- To configure multimodal search using the Nova Multimodal Embeddings model, including optional retrieval-augmented generation (RAG), see [Multimodal search using Amazon Nova Multimodal Embeddings](https://docs.opensearch.org/latest/tutorials/vector-search/semantic-search/multimodal-search-nova/).
+- For more information about connector options, including the unified connector, see the [Nova Multimodal Embeddings connector blueprint](https://github.com/opensearch-project/ml-commons/blob/main/docs/remote_inference_blueprints/bedrock_connector_nova_multimodal_model_blueprint.md).
+- For more information about embedding purposes and input limits, see the [Nova Multimodal Embeddings request schema](https://docs.aws.amazon.com/nova/latest/userguide/embeddings-schema.html).
 
 Have feedback or questions? Join the conversation on the [OpenSearch forum](https://forum.opensearch.org/).
