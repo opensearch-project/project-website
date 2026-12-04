@@ -19,7 +19,7 @@ In this post, we'll show you how to search a small stock media library by descri
 
 ## Searching stock footage by description
 
-For this example, we created an index containing nine royalty-free files from free stock media libraries: four short videos (hot air balloons at sunrise, fireworks at night, waves on a beach, and night traffic) and five images (two hot air balloon photos, a decorated tree, a beach, and an empty street at night). Each document stores only a file name and the embeddings that the Nova Multimodal Embeddings model generated from the media. There are no descriptions or tags, so every match is based on the content of the video or image. For the sources of these files, see [Media credits](#media-credits).
+For this example, we created an index containing nine royalty-free files from Pexels and Unsplash: four short videos (hot air balloons at sunrise, fireworks at night, waves on a beach, and night traffic) and five images (two hot air balloon photos, a decorated tree, a beach, and an empty street at night). Each document stores only a file name and the embeddings that the Nova Multimodal Embeddings model generated from the media. There are no descriptions or tags, so every match is based on the content of the video or image. For links to each file, see [Media sources](#media-sources).
 
 The setup uses one Nova Multimodal Embeddings model for each modality and an ingest pipeline that contains one `text_embedding` processor for each media field:
 
@@ -87,7 +87,7 @@ Each request to the Nova Multimodal Embeddings model includes an embedding purpo
 
 A `neural` query calls its model with the parameters configured in the model's connector, so you can't change the purpose for each request. To use a retrieval purpose for queries, register a separate query model that has the same connector settings except for `embeddingPurpose`. In the preceding example, `your_text_to_video_query_model_id` is a text model that uses `VIDEO_RETRIEVAL`.
 
-The unified connector (OpenSearch 3.5 and later) uses `GENERIC_INDEX` for every request, so it also requires a separate query model for each retrieval purpose. Because a unified model accepts every content type, one query model for each purpose is enough. For example, a single `VIDEO_RETRIEVAL` model can search video embeddings using either a text query or an image query.
+The unified connector (OpenSearch 3.5 and later) uses `GENERIC_INDEX` for every request, so it also requires a separate query model for each retrieval purpose. Because a model that uses the unified connector accepts every content type, one query model for each purpose is enough. For example, a single `VIDEO_RETRIEVAL` model can search video embeddings using either a text query or an image query.
 
 We compared the query models with the indexing models on our nine files. Both returned the correct file first for every query. The query models consistently produced a wider gap between the correct result and the next result. For the fireworks query, the top two scores were 0.502 and 0.385 using `VIDEO_RETRIEVAL`, compared with 0.426 and 0.375 using `GENERIC_INDEX`. In a library this size, reusing the indexing models returned the same top results. In larger libraries with more similar content, the wider gap might help separate close matches.
 
@@ -107,11 +107,11 @@ Consider the following when you configure the Nova Multimodal Embeddings model i
 - For more information about connector options, including the unified connector, see the [Nova Multimodal Embeddings connector blueprint](https://github.com/opensearch-project/ml-commons/blob/main/docs/remote_inference_blueprints/bedrock_connector_nova_multimodal_model_blueprint.md).
 - For more information about embedding purposes and input limits, see the [Nova Multimodal Embeddings request schema](https://docs.aws.amazon.com/nova/latest/userguide/embeddings-schema.html).
 
-## Media credits
+## Media sources
 
-The example uses the following royalty-free media. The waves and night traffic videos were re-encoded at a lower resolution to fit the Nova input limits, the night traffic video was trimmed to 15 seconds, and both hot air balloon photos were cropped.
+The waves and night traffic videos were re-encoded at a lower resolution to fit the Nova Multimodal Embeddings model input limits, the night traffic video was trimmed to 15 seconds, and both hot air balloon photos were cropped. The example uses the following royalty-free media:
 
 - Videos from Pexels: [hot air balloons at sunrise](https://www.pexels.com/video/39738136/), [fireworks](https://www.pexels.com/video/17735952/), [waves on a beach](https://www.pexels.com/video/26845906/), and [night traffic](https://www.pexels.com/video/11372816/)
-- Photos from Unsplash: [rainbow hot air balloon](https://unsplash.com/photos/z0uSs-Q1EkI) by Aaron Jones, [hot air balloons at dawn](https://unsplash.com/photos/zhEk0x9OOhw) by Nicole Geri, [decorated tree](https://unsplash.com/photos/c2y_W3vx_wU) by Alexander Lunyov, [beach](https://unsplash.com/photos/vrAAqkEBbMM) by Peter Maged, and [empty street at night](https://unsplash.com/photos/8I-gdwRMw_M) by Fawazlul Rizqi
+- Photos from Unsplash: [rainbow hot air balloon](https://unsplash.com/photos/z0uSs-Q1EkI), [hot air balloons at dawn](https://unsplash.com/photos/zhEk0x9OOhw), [decorated tree](https://unsplash.com/photos/c2y_W3vx_wU), [beach](https://unsplash.com/photos/vrAAqkEBbMM), and [empty street at night](https://unsplash.com/photos/8I-gdwRMw_M)
 
 Have feedback or questions? Join the conversation on the [OpenSearch forum](https://forum.opensearch.org/).
