@@ -15,7 +15,7 @@ has_science_table: true
 has_math: false
 ---
 
-Consider a product catalog that combines lexical and vector search. You need to multiply a hybrid score by a product-rating signal, place an exact stock-keeping unit (SKU) match ahead of the fused list, blend title-focused and description-focused strategies in one request, and rerank the best candidates with a phrase query—all after fusion.
+Consider a product catalog that combines lexical and vector search. You need to multiply a hybrid score by a product-rating signal, place an exact stock-keeping unit (SKU) match ahead of the fused list, blend title-focused and description-focused strategies in one request, and rerank the top candidates with a phrase query. Each of these operations has to act on the fused score.
 
 Until now, none of these operations was possible: classic hybrid search fuses scores in a search pipeline between the query and fetch phases, so the hybrid query must be the top-level query, can't be wrapped in or combined with other queries, and its fused result can't be rescored.
 
@@ -92,7 +92,7 @@ The window size is the main trade-off that in-query fusion introduces. Classic h
 
 The appropriate value depends on how many judged relevant documents each query has. A query with one or two relevant documents is unaffected by the default window; a shallow window reduces relevance the most for a query with hundreds of relevant documents, of which classic hybrid search recalls only a fraction. Recall@100 is a cheap proxy. The benchmarks later in this post measure relevance for each window; for the results, see [Choosing the fusion window](#choosing-the-fusion-window). For the window size limits and how the window interacts with `k` and `pagination_depth`, see [Candidate window size](https://docs.opensearch.org/latest/vector-search/ai-search/hybrid-search/fusion-mode/#candidate-window-size).
 
-Leave headroom below the clause limit. The window is capped at `indices.query.bool.max_clause_count - 1`, 1,023 by default. Near that boundary, an exact hit count can fail at the shard level because the query's own clauses add to the window's clauses, so reduce the window as the number of query clauses increases.
+Leave headroom below the clause limit: the window is capped at `indices.query.bool.max_clause_count - 1`, 1,023 by default. Near that boundary, an exact hit count can fail at the shard level because the query's own clauses add to the window's clauses, so reduce the window as the number of query clauses increases.
 
 ## Fusing after or before the main query
 
@@ -102,13 +102,13 @@ The following diagram compares the two execution paths.
 
 Both modes fuse scores on the coordinating node with the same normalization and combination techniques; they differ in when fusion happens and which candidates it receives.
 
-**Classic hybrid search fuses after the main query.** Each shard returns its top `size` (or `pagination_depth`) documents for each subquery, the coordinating node pools those lists—up to *size × shards* candidates for each subquery—and the search pipeline's processor normalizes and combines them between the query and fetch phases. Nothing else in the request can use the fused score.
+Classic hybrid search fuses after the main query. Each shard returns its top `size` (or `pagination_depth`) documents for each subquery. The coordinating node pools those lists, which hold up to *size × shards* candidates for each subquery, and the search pipeline's processor normalizes and combines them between the query and fetch phases. Nothing else in the request can use the fused score.
 
-**In-query fusion fuses before the main query, during query rewrite.** The coordinating node runs each subquery as its own search across all shards and keeps its global top `window_size` candidates; routing, preference, timeout, point in time, and the hybrid query's own `filter` apply to these searches. It fuses those lists and replaces the hybrid query with a standard query: the ranked documents with their fused scores plus, when totals or aggregations need them, the remaining matches without a fused score. Enclosing queries, sort, aggregations, and rescore then run on that standard query.
+In-query fusion fuses before the main query, during query rewrite. The coordinating node runs each subquery as its own search across all shards and keeps its global top `window_size` candidates; routing, preference, timeout, point in time, and the hybrid query's own `filter` apply to these searches. It fuses those lists and replaces the hybrid query with a standard query: the ranked documents with their fused scores plus, when totals or aggregations need them, the remaining matches without a fused score. Enclosing queries, sort, aggregations, and rescore then run on that standard query.
 
 For a plain top-level request, OpenSearch can assemble the page from the subquery results without a second round trip to the shards (default total-hits tracking can add a lightweight count request). Enclosing queries, several fused hybrid queries, rescore, aggregations, and sort need the second round trip.
 
-**Why a global window.** A subquery contributes its global top `window_size` documents instead of *size × shards*, so the pool the coordinating node fuses is sized by the subqueries and the window, not by the shard count. Fusing inside each shard ([Simplified hybrid query for self-contained shard-level hybrid search](https://github.com/opensearch-project/neural-search/issues/1777)) lost relevance as shards were added, and rebuilding the classic hybrid search pool for each shard requires one search for each subquery on each shard.
+In-query fusion uses a global window so that the size of the fused pool depends only on the number of subqueries and the window size. Each subquery contributes its global top `window_size` documents instead of *size × shards*. Fusing inside each shard ([Simplified hybrid query for self-contained shard-level hybrid search](https://github.com/opensearch-project/neural-search/issues/1777)) lost relevance as shards were added, and rebuilding the classic hybrid search pool for each shard requires one search for each subquery on each shard.
 
 ## Request shapes that use the fused score
 
@@ -403,11 +403,11 @@ The `window_size` parameter controls the trade-off between relevance and latency
 | Quora (522,931) | 0.8933 | 0.8934 | 0.8935 | 0.8936 | 0.8933 |
 | DBPedia (4,635,922) | 0.3730 | 0.3631 | 0.3690 | 0.3720 | 0.3732 |
 
-At the default window of 100, the gap follows how deeply a dataset is judged, not how large it is. Quora, in which each query has one or two relevant documents, is unchanged. In TREC-COVID, each of the 50 queries has hundreds of judged relevant documents, and classic hybrid search returns only 14 percent of them in the top 100, so a window of 100 has the largest gap: 0.0873 NDCG@10 below classic hybrid search. DBPedia is nine times the size of the next-largest corpus and loses only 0.0099.
+At the default window of 100, the size of the gap depends on how many judged relevant documents each query has, and corpus size has little effect. Quora, in which each query has one or two relevant documents, is unchanged. In TREC-COVID, each of the 50 queries has hundreds of judged relevant documents, and classic hybrid search returns only 14 percent of them in the top 100, so a window of 100 has the largest gap: 0.0873 NDCG@10 below classic hybrid search. DBPedia is nine times the size of the next-largest corpus and loses only 0.0099.
 
 ### Latency and the `track_total_hits` setting
 
-For a plain top-level query—no aggregations, sort, collapse, highlight, or rescore—at the default window, the latency difference depends on the `track_total_hits` setting. With `track_total_hits` disabled, in-query fusion skips the second round trip, and its p50 latency is at or below that of classic hybrid search on every dataset.
+For a plain top-level query at the default window (one without aggregations, sort, collapse, highlighting, or rescore), the latency difference depends on the `track_total_hits` setting. With `track_total_hits` disabled, in-query fusion skips the second round trip, and its p50 latency is at or below that of classic hybrid search on every dataset.
 
 Requesting an exact count requires the second round trip, which adds 6.3–15.6 ms, most on the largest corpus. With one client the differences are smaller.
 
@@ -430,7 +430,7 @@ Four of the eight datasets were insensitive to the window; the other four recove
 
 The following chart shows how that recovery accumulates on the four datasets that have a gap to close.
 
-![Line chart of the share of the classic hybrid search relevance gap that in-query fusion recovers as window_size rises from 100 to 1,023, for WANDS, TREC-COVID, Amazon ESCI, and DBPedia. All four curves are concave: each climbs steeply to 26–60 percent recovered by a window of 200, reaches 60–90 percent at 400, and then flattens close to parity with classic hybrid search at windows of 800–1,023, so the first increases in the window buy far more than the last.](/assets/media/blog-images/2026-11-30-in-query-fusion-hybrid-search/figure-3-window-recovery.png){:class="img-centered"}
+![Line chart of the share of the classic hybrid search relevance gap that in-query fusion recovers as window_size rises from 100 to 1,023, for WANDS, TREC-COVID, Amazon ESCI, and DBPedia. All four curves are concave: each climbs steeply to 26–60 percent recovered by a window of 200, reaches 60–90 percent at 400, and then flattens close to parity with classic hybrid search at windows of 800–1,023, so the first increases in the window recover far more of the gap than the last.](/assets/media/blog-images/2026-11-30-in-query-fusion-hybrid-search/figure-3-window-recovery.png){:class="img-centered"}
 
 ### Request shapes not yet benchmarked
 
@@ -440,7 +440,7 @@ These shapes can also add a second model inference for a nested `neural` subquer
 
 ## Relevance and latency results
 
-In-query fusion makes the hybrid query composable: the fused score is produced during query rewrite, so the rest of the request's `query` can act on it. Shapes that previously failed or quietly bypassed normalization—an enclosing `function_score` or `dis_max`, several hybrid strategies in one request, a `query` rescorer over the fused window—now work, each at the cost of another round trip to the shards. In-query fusion is generally available in OpenSearch 3.10: you select it for each query, it is enabled by default, and you can disable it for the entire cluster.
+In-query fusion makes the hybrid query composable: the fused score is produced during query rewrite, so the rest of the request's `query` can act on it. An enclosing `function_score` or `dis_max`, several hybrid strategies in one request, and a `query` rescorer over the fused window previously failed or silently bypassed normalization. In OpenSearch 3.10 they work, and each one costs another round trip to the shards. In-query fusion is generally available in OpenSearch 3.10 and is enabled by default.
 
 At matched candidate depth the NDCG@10 difference is indistinguishable from zero on seven of the eight datasets and −0.0006 on the eighth, so in-query fusion matches the ranking quality of classic hybrid search for a plain top-level request, and at the default window, relevance depends on `window_size`. Latency depends on the `track_total_hits` setting: with `track_total_hits` disabled, the p50 latency of in-query fusion was at or below that of classic hybrid search on every dataset; requesting an exact count adds 6.3–15.6 ms.
 
