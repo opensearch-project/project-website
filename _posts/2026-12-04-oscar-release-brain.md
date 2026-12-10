@@ -197,11 +197,11 @@ OSCAR was never intended to be just another automation tool. One of its primary 
 
 With OpenSearch 3.7.0, we saw that goal become a reality.
 
-An external contributor with no prior experience participating in an open source release joined the release team and helped release version 3.7.0.
+Himanshu Ramchandani, an external contributor with no prior experience participating in an open source release, joined the release team and helped release version 3.7.0.
 
 The release team provided mentorship, while OSCAR kept release status visible and handled much of the operational work. This allowed the contributor to focus on learning how the release process works and understanding how all the pieces fit together.
 
-Here is what the contributor shared about the experience:
+Here is what Himanshu shared about the experience:
 
 > Thank you for all the knowledge sharing during this release process. It was a great experience. This was my first time being involved in an open-source project release, and I just wanted to say thanks to everyone on the release team for this opportunity.
 
