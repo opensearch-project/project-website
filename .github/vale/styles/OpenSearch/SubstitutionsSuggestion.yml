@@ -19,6 +19,10 @@ swap:
   'catch up': synchronize with
   'catches up': synchronizes with
   'catching up': synchronizing with
+  'check': identify or verify
+  'checks': identifies or verifies
+  'checking': identifying or verifying
+  'checked': identified or verified
   'clean up': remove or normalize
   'cleans up': removes or normalizes
   'cleaning up': removing or normalizing
@@ -49,6 +53,10 @@ swap:
   'fleshes out': elaborates or defines
   'fleshing out': elaborating or defining
   'flying blind': losing visibility
+  'follow up': contact, remind, or track
+  'follows up': contacts, reminds, or tracks
+  'following up': contacting, reminding, or tracking
+  'followed up': contacted, reminded, or tracked
   'from scratch': manually, from the beginning, or without a template
   'get': receive, obtain, or retrieve
   'gets': receives, returns, or retrieves
@@ -106,6 +114,8 @@ swap:
   'pull in': import or retrieve
   'pulls in': imports or retrieves
   'pulling in': importing or retrieving
+  'purpose-built': designed for (name the purpose) or specialized
+  'purpose built': designed for (name the purpose) or specialized
   'push back': postpone
   'pushes back': postpones
   'pushing back': postponing
@@ -132,6 +142,8 @@ swap:
   'slow down': delay, reduce throughput, or increase latency
   'slows down': delays or reduces throughput
   'slowing down': delaying or reducing throughput
+  'source of truth': central definition or authoritative record
+  'sources of truth': central definitions or authoritative records
   'speed up': accelerate
   'speeds up': accelerates
   'speeding up': accelerating
