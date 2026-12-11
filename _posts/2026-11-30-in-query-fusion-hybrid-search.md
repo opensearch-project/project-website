@@ -96,6 +96,8 @@ The `fusion` object supports two ways to configure normalization and combination
 - **Inline configuration**: Specify the normalization and combination techniques directly in the `fusion` object. This approach doesn't require a search pipeline.
 - **Pipeline configuration**: To reuse the techniques defined in an existing search pipeline, set `source` to `pipeline`.
 
+If a `fusion` object doesn't set `source` to `pipeline`, OpenSearch ignores any search pipeline attached to the request or index. It uses the techniques specified in the `fusion` object and the built-in defaults (`min_max` normalization and `arithmetic_mean` combination) for any technique that you don't specify. OpenSearch doesn't return an error or warning, so a `fusion` object that contains only `window_size` uses the defaults even if the index has a search pipeline with different techniques.
+
 The examples in the following sections use both approaches. For a complete list of supported options, see [Fusion parameters](https://docs.opensearch.org/latest/vector-search/ai-search/hybrid-search/fusion-mode/#fusion-parameters).
 
 If a hybrid query doesn't include a `fusion` block, it continues to use classic execution. Existing search pipelines remain supported, and classic hybrid search and fusion mode can coexist in the same cluster.
@@ -456,7 +458,7 @@ Fusion mode can return different rankings, pages, and total hit counts than clas
 
 In the benchmarks described in [Benchmarking fusion mode against classic hybrid search](#benchmarking-fusion-mode-against-classic-hybrid-search), the average top-10 overlap with classic hybrid search using `min_max` normalization was 66--90 percent at the default window size, depending on the dataset. At matched candidate depth (a window of 1,023), the average overlap increased to 97--99 percent.
 
-Pagination behavior also differs. Fusion mode returns ranked documents up to the end of the fused candidate window. A request for a page beyond that window returns a partial or empty page with HTTP status 200. Classic hybrid search instead returns HTTP status 400 when a request exceeds its `pagination_depth`.
+Pagination behavior also differs. Fusion mode returns ranked documents up to the end of the fused candidate window. A request for a page beyond that window returns a partial or empty page with HTTP status 200. Classic hybrid search instead returns HTTP status 400 when `from` is greater than the total number of combined results across all shards.
 
 The value of `hits.total` can differ as well. Fusion mode counts the union of documents matched by the subqueries, subject to the requested threshold and any enclosing filter. Classic hybrid search can return a lower total when a shard's candidate queue fills.
 
@@ -469,6 +471,7 @@ Fusion mode does not yet support several features, including:
 - `terminate_after`.
 - gRPC requests.
 - Custom routing in which documents share an `_id` across different routing values.
+- A hybrid query in fusion mode defined inside a [`template`](https://docs.opensearch.org/latest/query-dsl/specialized/template/) or [`wrapper`](https://docs.opensearch.org/latest/query-dsl/specialized/wrapper/) query.
 
 For the complete list, see [Limitations](https://docs.opensearch.org/latest/vector-search/ai-search/hybrid-search/fusion-mode/#limitations).
 
@@ -594,7 +597,7 @@ In future releases, we plan to expand fusion mode with the following improvement
 - Adding an OpenSearch Benchmark operation.
 - Benchmarking the new request shapes on release builds.
 
-We plan to deprecate classic hybrid search in a future major release, so we recommend using `fusion` for new queries and migrating existing queries as the remaining limitations are addressed.
+We plan to deprecate classic hybrid search in a future major release, so we recommend using `fusion` for new queries and migrating existing queries as the remaining limitations are addressed. For more information about the deprecation plan, see [RFC #2129](https://github.com/opensearch-project/neural-search/issues/2129).
 
 You can try fusion mode in OpenSearch 3.10 by adding `fusion` to a hybrid query. Read the [fusion mode documentation](https://docs.opensearch.org/latest/vector-search/ai-search/hybrid-search/fusion-mode/), compare your results with classic hybrid search, and share feedback through [RFC #1930](https://github.com/opensearch-project/neural-search/issues/1930) or the [OpenSearch forum](https://forum.opensearch.org/).
 
