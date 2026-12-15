@@ -6,7 +6,7 @@ name_long: Tellaro
 main_office_location:  |
   Effingham, IL
 
-description: Experience unmatched insight into your digital landscape, respond to threats in real-time, and strengthen your defenses against emerging cyber risks. Say goodbye to siloed security tools and hello to comprehensive protection.
+description: Tellaro is a security operations platform built on OpenSearch, with SIEM, XDR and network detection in one place and an optional 24/7 managed SOC run by our own analysts. Hosted in U.S.-based data centers, or hybrid on your own hardware.
 
 link: https://tellaro.io/
 
@@ -22,13 +22,11 @@ region:           Global
 industries:       Software and Technology
 
 social_links:
-  - url: 'https://twitter.com/tellaroprotect'
-    icon: 'twitter'
   - url: 'http://www.linkedin.com/company/tellaro'
     icon: 'linkedin'
 
 products:
-  - description: 'Tellaro integrates and correlates data from various security technologies and sources, including managed detection and response (MDR), network security monitoring (NSM), security information and event management (SIEM), cloud monitoring, and other essential security tools.'
+  - description: 'Tellaro stores and searches all customer event data in OpenSearch. Its detection rules, ATT&CK coverage views and investigation tools run on it, with log collection, network security monitoring (Zeek and Suricata) and case management in the same platform.'
 
 
 ---
