@@ -175,6 +175,7 @@ Tracetest
 Tribuo
 Uber
 Ubuntu
+Vamana
 Virtuozzo
 VisBuilder
 Wazuh
