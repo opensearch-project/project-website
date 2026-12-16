@@ -84,6 +84,10 @@ swap:
   'navigate in': navigate to
   'one-off': single-use or ad-hoc
   'opens the door to': enables or supports
+  'opt in': enable
+  'opt out': disable
+  'opt-in': optional or disabled by default
+  'opt-out': enabled by default
   'out of the box': by default, natively, or is built-in
   'out-of-the-box': default, native, or built-in
   'paint a picture': provide a view

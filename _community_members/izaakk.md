@@ -21,4 +21,4 @@ permalink: '/community/members/isaac-gonzalez.html'
 redirect_from: '/authors/izaakk/'
 ---
 
-**Isaac Gonzalez** is a software engineer at Intel, where he has spent nearly 15 years optimizing software for Intel hardware. His current work centers on vector search performance in OpenSearch on Intel platforms.
+**Isaac Gonzalez** is a software engineer at Intel, where he has spent nearly 15 years optimizing software for Intel hardware. His current work focuses on vector search performance in OpenSearch on Intel platforms.
