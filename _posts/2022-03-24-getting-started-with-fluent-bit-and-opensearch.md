@@ -66,7 +66,7 @@ Within a few minutes we should be able to see the CPU metrics under the `my_inde
 ## Kubernetes deployment
 Another extremely popular method of deploying Fluent Bit is on top of Kubernetes. Many cloud providers already bundle Fluent Bit as part of their Kubernetes services, however, you can run Fluent Bit as a daemonset to collect application logs, events, and route them to whichever backend you need such as OpenSearch. A DaemonSet in Kubernetes ensures that a single instance of Fluent Bit is present on each Kubernetes node such that it can collect all the container application logs. Additionally, users generally deploy with the Kubernetes filter which allows all container application logs to be enriched with Kubernetes metadata (e.g. namespace, pod, container_id), which can help with debugging and troubleshooting.
 
-The simplest way to deploy a DaemonSet is by leveraging the [Fluent helm chart](https://docs.fluentbit.io/manual/installation/kubernetes#installing-with-helm-chart). Helm is a package manager for Kubernetes and makes deploying flexible, repeatable, and easy to maintain.
+The simplest way to deploy a DaemonSet is by leveraging the [Fluent helm chart](https://docs.fluentbit.io/manual/installation/downloads/kubernetes#installing-with-helm-chart). Helm is a package manager for Kubernetes and makes deploying flexible, repeatable, and easy to maintain.
 
 We can first grab the source code for the chart:
 
