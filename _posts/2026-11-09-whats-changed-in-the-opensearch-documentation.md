@@ -28,7 +28,7 @@ Since 2024, we've concentrated on improving content and filling coverage gaps. F
 
 A [previous blog post](https://opensearch.org/blog/so-you-want-better-opensearch-documentation/) suggested evaluating the documentation against the four [Diátaxis](https://diataxis.fr/) content types. The documentation includes all four types: tutorials (for example, [Analyze your data](https://docs.opensearch.org/latest/getting-started/analyze-data/)), how-to guides (for example, [Hybrid search](https://docs.opensearch.org/latest/vector-search/ai-search/hybrid-search/index/)), explanations (for example, [Introduction to OpenSearch](https://docs.opensearch.org/latest/getting-started/intro/)), and reference pages (for example, the [API reference](https://docs.opensearch.org/latest/api-reference/)).
 
-While these content types are a useful way to describe documentation, in practice, you don't learn a feature in four separate stages. Usually, you need a short explanation, then a procedure, and then the relevant reference details. So most feature pages present the information in this order. For example, the [Highlight query matches](https://docs.opensearch.org/latest/search-plugins/searching-data/highlight/) page explains how highlighters split and score text, guides you in choosing a highlighter, and then lists all highlighting options.
+While these content types are a useful way to describe documentation, in practice, you don't learn a feature in four separate stages. Usually, you need a short explanation, then a procedure, and then the relevant reference details. We structured most feature pages to present information in this order. For example, the [Highlight query matches](https://docs.opensearch.org/latest/search-plugins/searching-data/highlight/) page explains how highlighters split and score text, guides you in choosing a highlighter, and then lists all highlighting options.
 
 The left navigation follows the order in which you typically explore OpenSearch: get started, install and secure your cluster, add data, query data, add AI capabilities, and then visualize and monitor your data in OpenSearch Dashboards.
 
@@ -50,9 +50,9 @@ To improve the documentation site search, we started by tuning the query. We the
 
 Most searches were one or two words, and fewer than 1% were phrased as questions, which suggested that semantic or hybrid search wouldn't improve the results.
 
-To test this hypothesis, we ran 282 real reader searches using each method. Semantic search ranked results worse than tuned keyword search, and hybrid search ranked them about the same: hybrid and keyword search scored within 0.02 of each other on normalized discounted cumulative gain (NDCG@10), which measures the quality of the top 10 results.
+To test this hypothesis, we ran 282 real reader searches using each method. Semantic search returned less relevant results than tuned keyword search, and hybrid search returned results of about the same relevance: hybrid and keyword search scored within 0.02 of each other on normalized discounted cumulative gain (NDCG@10), which measures the quality of the top 10 results.
 
-As expected, semantic and hybrid search also took longer to return results because each search first converts the query into a vector embedding using a machine learning model. The site search runs as you type, so we measured the latency for each partial query sent while typing `connect to opensearch from python` on a local cluster. The following table shows the average latency for each search method.
+As expected, semantic and hybrid search also took longer to return results because each search first converts the query into a vector embedding using a machine learning model. The site search runs as you type, so we measured the latency on a local cluster for each partial query sent while typing `connect to opensearch from python`. The following table shows the average latency for each search method.
 
 | Search method | Average latency |
 | :--- | ---: |
@@ -106,7 +106,7 @@ Before you start writing, decide whether your content belongs in a blog post or 
 
 Whether you write documentation yourself or with an AI agent, these resources can help:
 
-- Read the [published style guide](https://style-guide.opensearch.org/) or give your agent the [Markdown source files](https://github.com/opensearch-project/documentation-website/tree/main/style-guide).
+- Read the [published style guide](https://style-guide.opensearch.org/) or provide your agent with the [Markdown source files](https://github.com/opensearch-project/documentation-website/tree/main/style-guide).
 - Start from one of the [page templates](https://github.com/opensearch-project/documentation-website/tree/main/templates), such as the API or procedure template.
 - Run Vale locally at the suggestion level: `vale --minAlertLevel=suggestion path/to/file.md`. Suggestion-level rules flag colloquialisms, phrasal verbs, and other patterns that are unsuitable for documentation. Fixing these patterns makes documentation easier to read and translate into other languages. Pull request checks report only errors and warnings, so you'll see these suggestions only when you run Vale yourself.
 
