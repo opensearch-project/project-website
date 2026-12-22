@@ -181,6 +181,7 @@ Tribuo
 Uber
 Ubuntu
 Valkey
+Vamana
 Vega
 Vega-Lite
 Virtuozzo

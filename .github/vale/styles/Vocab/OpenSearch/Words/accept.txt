@@ -48,6 +48,7 @@ GeoHex
 [Gg]eoshape
 [Gg]eospatial
 gibibyte
+[Hh]ardcoded
 [Hh]ashmap
 [Hh]eatmaps?
 [Hh]ostname
@@ -74,6 +75,7 @@ Levenshtein
 [Ll]owercases?d?
 [Mm]acrobenchmarks?
 [Mm]etaphone
+[Mm]icrobenchmarks?
 [Mm]isorder
 [Mm]odularization
 [Mm]ultifield
