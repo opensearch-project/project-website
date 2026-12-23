@@ -26,23 +26,23 @@ Since 2024, we've concentrated on improving content and filling coverage gaps. F
 
 ### Content organized the way you learn
 
-A [previous blog post](https://opensearch.org/blog/so-you-want-better-opensearch-documentation/) suggested evaluating the documentation against the four [Diátaxis](https://diataxis.fr/) content types. The documentation includes all four types: tutorials (for example, [Analyze your data](https://docs.opensearch.org/latest/getting-started/analyze-data/)), how-to guides (for example, [Hybrid search](https://docs.opensearch.org/latest/vector-search/ai-search/hybrid-search/index/)), explanations (for example, [Introduction to OpenSearch](https://docs.opensearch.org/latest/getting-started/intro/)), and reference pages (for example, the [API reference](https://docs.opensearch.org/latest/api-reference/)).
+[The 2024 blog post](https://opensearch.org/blog/so-you-want-better-opensearch-documentation/) suggested evaluating the documentation against the four [Diátaxis](https://diataxis.fr/) content types. The documentation includes all four types: tutorials (for example, [Analyze your data](https://docs.opensearch.org/latest/getting-started/analyze-data/)), how-to guides (for example, [Hybrid search](https://docs.opensearch.org/latest/vector-search/ai-search/hybrid-search/index/)), explanations (for example, [Introduction to OpenSearch](https://docs.opensearch.org/latest/getting-started/intro/)), and reference pages (for example, the [API reference](https://docs.opensearch.org/latest/api-reference/)).
 
 While these content types are a useful way to describe documentation, in practice, you don't learn a feature in four separate stages. Usually, you need a short explanation, then a procedure, and then the relevant reference details. We structured most feature pages to present information in this order. For example, the [Highlight query matches](https://docs.opensearch.org/latest/search-plugins/searching-data/highlight/) page explains how highlighters split and score text, guides you in choosing a highlighter, and then lists all highlighting options.
 
-The left navigation follows the order in which you typically explore OpenSearch: get started, install and secure your cluster, add data, query data, add AI capabilities, and then visualize and monitor your data in OpenSearch Dashboards.
+At the site level, the left navigation follows the order in which you typically explore OpenSearch: get started, install and secure your cluster, add data, query data, add AI capabilities, and then visualize and monitor your data in OpenSearch Dashboards.
 
 We also moved pages to the sections where you're most likely to look for them, so related topics are now grouped. For example, [distributed tracing](https://docs.opensearch.org/latest/tuning-your-cluster/monitoring/telemetry/distributed-tracing/), which traces requests inside OpenSearch itself, is now in **Monitoring your cluster** > **Telemetry**, next to [Query Insights](https://docs.opensearch.org/latest/tuning-your-cluster/monitoring/query-insights/).
 
-When OpenSearch provides more than one way to complete a task, the documentation presents the options so that you can choose the one that fits your use case. In OpenSearch Dashboards, you can build visualizations using the **Visualize** application or the visualization editor. The [Building data visualizations](https://docs.opensearch.org/latest/dashboards/visualize/index/) page describes when to use each one. Similarly, you can analyze observability data using either the classic observability apps or the apps in an Observability workspace, and the [Exploring observability data](https://docs.opensearch.org/latest/observing-your-data/exploring-data/) page lists the app in each set for each task.
+When OpenSearch provides more than one way to complete a task, the documentation presents the options so that you can choose the one that fits your use case. In OpenSearch Dashboards, you can build visualizations using the **Visualize** application or the visualization editor. The [Building data visualizations](https://docs.opensearch.org/latest/dashboards/visualize/index/) page describes when to use each one. Similarly, you can analyze observability data using either the classic observability apps or the apps in an Observability workspace, and the [Exploring observability data](https://docs.opensearch.org/latest/observing-your-data/exploring-data/) page compares the apps side by side for each task.
 
 ### More relevant search results
 
 We updated how the documentation appears both in search engines and in the site's own search.
 
-Search engines no longer index older versions of the documentation, so search engine results link to the current version of each page. Google's AI-generated answers now also cite the OpenSearch documentation and blog posts.
+Search engines no longer index older versions of the documentation, so search results link to the current version of each page. Google's AI-generated answers now also cite the OpenSearch documentation and blog posts.
 
-To improve the documentation site search, we started by tuning the query. We then tested whether semantic or hybrid search would return better results. Semantic search works best for natural language questions, so before testing, we analyzed the length of readers' searches. The following table shows the number of words in the 111,178 searches on the documentation site from May 2025 to May 2026.
+To improve the documentation site search, we started by tuning the query. We then tested whether semantic or hybrid search would return better results. Semantic search works best for natural language questions, so before testing, we analyzed the length of readers' searches. The following table shows the distribution of search lengths in the 111,178 searches on the documentation site from May 2025 to May 2026.
 
 | Search length | Share of searches |
 | :--- | ---: |
@@ -50,9 +50,9 @@ To improve the documentation site search, we started by tuning the query. We the
 | Two words | 16.0% |
 | Three or more words | 6.5% |
 
-Most searches were one or two words, and fewer than 1% were phrased as questions, which suggested that semantic or hybrid search wouldn't improve the results.
+Most searches were one or two words long, and fewer than 1% were phrased as questions. Based on this, we expected that semantic or hybrid search wouldn't improve the results.
 
-To test this hypothesis, we ran 282 real reader searches using each method. Semantic search returned less relevant results than tuned keyword search, and hybrid search returned results of about the same relevance: hybrid and keyword search scored within 0.02 of each other on normalized discounted cumulative gain (NDCG@10), which measures the quality of the top 10 results.
+To test this hypothesis, we ran 282 real reader searches using each method. Semantic search returned less relevant results than tuned keyword search. Hybrid search returned results of about the same relevance as keyword search: the two methods scored within 0.02 of each other on normalized discounted cumulative gain at 10 (NDCG@10), which measures the quality of the top 10 results.
 
 As expected, semantic and hybrid search also took longer to return results because each search first converts the query into a vector embedding using a machine learning model. The site search runs as you type, so we measured the latency on a local cluster for each partial query sent while typing `connect to opensearch from python`. The following table shows the average latency for each search method.
 
@@ -62,7 +62,7 @@ As expected, semantic and hybrid search also took longer to return results becau
 | Semantic | 14 ms |
 | Hybrid | 16 ms |
 
-Based on these results, we continued to use keyword search. To measure how much tuning improved the results, we compared the tuned query to the original query on 30 typical searches, one or two for each documentation section, such as `bool query` and `terms aggregation`. The most relevant page now appears in the top three results for 28 of these searches, compared to 22 for the original query, and in the top five results for all 30. The share of searches that return no results also decreased from 15% in 2024 to under 6% in 2026. Most of the remaining searches with no results are for topics that the documentation doesn't describe, such as other products or unrelated subjects.
+Based on these results, we continued to use keyword search. To measure how much tuning improved the results, we compared the tuned query to the original query on 30 typical searches, such as `bool query` and `terms aggregation`. The most relevant page now appears in the top three results for 28 of these searches, compared to 22 for the original query, and in the top five results for all 30. The share of searches that return no results also decreased from 15% in 2024 to under 6% in 2026. Most of the remaining searches with no results are for topics that the documentation doesn't describe, such as other products or unrelated subjects.
 
 Each search result now shows the full page title and the page location in the navigation, which makes it easier to determine whether a result applies to the topic you're searching for.
 
@@ -74,7 +74,7 @@ Other major areas provide their own starting points:
 
 - [Vector search](https://docs.opensearch.org/latest/vector-search/getting-started/): Create a vector index and run your first similarity search.
 - [Data Prepper](https://docs.opensearch.org/latest/data-prepper/getting-started/): Install Data Prepper, run pipelines, and ingest Apache logs into OpenSearch. This guide replaces a page that still described Data Prepper 1.x.
-- [Observability](https://docs.opensearch.org/latest/observing-your-data/#getting-started): Choose a getting started guide for logs, traces, or metrics, and then follow the steps to ingest your data, choose the observability apps for each task, and configure alerts.
+- [Observability](https://docs.opensearch.org/latest/observing-your-data/#getting-started): Choose a getting started guide for logs, traces, or metrics, and then follow the steps to ingest your data, select the observability apps for each task, and configure alerts.
 - [Security plugin](https://docs.opensearch.org/latest/security/getting-started/): Take the first steps in securing a cluster.
 
 ### Instructions tested against live clusters
@@ -83,11 +83,11 @@ Whether you read a page yourself or ask an AI agent to read it, the examples nee
 
 - **[Installation guides](https://docs.opensearch.org/latest/install-and-configure/):** We followed each installation guide step by step (Docker, tarball, RPM, Debian, Windows, Helm, Ansible, and the Kubernetes Operator) and fixed every step that didn't work.
 - **[Language client guides](https://docs.opensearch.org/latest/clients/):** We rewrote and tested the guides for all eight clients: Java, Python, JavaScript, Go, Ruby, PHP, Rust, and .NET. Each guide documents the current client release and uses the same example in every language.
-- **[Data Prepper](https://docs.opensearch.org/latest/data-prepper/):** We compared every Data Prepper source, processor, sink, and buffer page against the source code. We documented 326 missing settings for 36 plugins, tested each new setting in a running Data Prepper pipeline, and corrected setting names, defaults, and examples.
-- **[OpenSearch Dashboards](https://docs.opensearch.org/latest/dashboards/):** We updated step-by-step procedures and screenshots to match the current UI. We also audited the 275 documentation links in OpenSearch Dashboards itself and found that 246 were out of date. We fixed 241 of them in the product, so help links in new OpenSearch Dashboards releases open the correct documentation page.
+- **[Data Prepper](https://docs.opensearch.org/latest/data-prepper/):** We compared every Data Prepper source, processor, sink, and buffer page against the source code. We documented 326 previously missing settings for 36 plugins, tested each new setting in a running Data Prepper pipeline, and corrected setting names, defaults, and examples.
+- **[OpenSearch Dashboards](https://docs.opensearch.org/latest/dashboards/):** We updated step-by-step procedures and screenshots to match the current UI. We also audited the 275 documentation links in OpenSearch Dashboards itself and found that 246 were out of date. We fixed 241 of them in the product, so help links in new OpenSearch Dashboards releases open the correct documentation pages.
 - **[Logstash](https://docs.opensearch.org/latest/tools/logstash/):** We rewrote the documentation and tested every example against OpenSearch 3.9.0, Logstash OSS 8.19.23, and an Amazon OpenSearch Service domain. The installation instructions now use the tarball and Docker instead of a discontinued image.
 - **[Jaeger trace analytics](https://docs.opensearch.org/latest/observing-your-data/trace/trace-analytics-jaeger/):** In the previous Docker Compose example, Jaeger didn't store any trace data in OpenSearch, a problem first reported in 2023. We rewrote the example for Jaeger v2 and the current OpenSearch version, and trace data from the example application now appears in trace analytics.
-- **[Rolling upgrade lab](https://docs.opensearch.org/latest/migrate-or-upgrade/rolling-upgrade/rolling-upgrade-lab/):** The previous lab upgraded a 1.3.7 cluster to 2.5.0, and its steps don't apply to 3.x. The updated lab upgrades a 2.19.6 cluster to 3.9.0.
+- **[Rolling upgrade lab](https://docs.opensearch.org/latest/migrate-or-upgrade/rolling-upgrade/rolling-upgrade-lab/):** The previous lab upgraded a 1.3.7 cluster to 2.5.0, and its steps didn't apply to 3.x. The updated lab upgrades a 2.19.6 cluster to 3.9.0.
 
 ### Style rules and the verifications that enforce them
 
@@ -105,7 +105,7 @@ The following tips can help a documentation pull request pass review faster.
 
 ### Draft your page
 
-Before you start writing, decide whether your content belongs in a blog post or in the documentation. If you're not sure, see [Blog post or documentation?](https://style-guide.opensearch.org/BLOG_STYLE_GUIDE.html#blog-post-or-documentation) in the Blog Style Guide. Content that readers will need to find months from now to complete a task belongs in the documentation.
+Before you start writing, decide whether your content belongs in a blog post or in the documentation. Content that readers will need to find months from now to complete a task belongs in the documentation. If you're not sure, see [Blog post or documentation?](https://style-guide.opensearch.org/BLOG_STYLE_GUIDE.html#blog-post-or-documentation) in the Blog Style Guide.
 
 Whether you write documentation yourself or with an AI agent, use the following resources:
 
