@@ -34,6 +34,8 @@ The left navigation follows the order in which you typically explore OpenSearch:
 
 We also moved pages to the sections where you're most likely to look for them, so related topics are now grouped. For example, [distributed tracing](https://docs.opensearch.org/latest/tuning-your-cluster/monitoring/telemetry/distributed-tracing/), which traces requests inside OpenSearch itself, is now in **Monitoring your cluster** > **Telemetry**, next to [Query Insights](https://docs.opensearch.org/latest/tuning-your-cluster/monitoring/query-insights/).
 
+When OpenSearch provides more than one way to complete a task, the documentation presents the options so that you can choose the one that fits your use case. In OpenSearch Dashboards, you can build visualizations using the **Visualize** application or the visualization editor. The [Building data visualizations](https://docs.opensearch.org/latest/dashboards/visualize/index/) page describes when to use each one. Similarly, you can analyze observability data using either the classic observability apps or the apps in an Observability workspace, and the [Exploring observability data](https://docs.opensearch.org/latest/observing-your-data/exploring-data/) page lists the app in each set for each task.
+
 ### More relevant search results
 
 We updated how the documentation appears both in search engines and in the site's own search.
@@ -72,7 +74,7 @@ Other major areas provide their own starting points:
 
 - [Vector search](https://docs.opensearch.org/latest/vector-search/getting-started/): Create a vector index and run your first similarity search.
 - [Data Prepper](https://docs.opensearch.org/latest/data-prepper/getting-started/): Install Data Prepper, run pipelines, and ingest Apache logs into OpenSearch. This guide replaces a page that still described Data Prepper 1.x.
-- [Observability](https://docs.opensearch.org/latest/observing-your-data/ingesting-observability-data/): Ingest logs, query them, and build a panel.
+- [Observability](https://docs.opensearch.org/latest/observing-your-data/#getting-started): Choose a getting started guide for logs, traces, or metrics, and then follow the steps to ingest your data, choose the observability apps for each task, and configure alerts.
 - [Security plugin](https://docs.opensearch.org/latest/security/getting-started/): Take the first steps in securing a cluster.
 
 ### Instructions tested against live clusters
@@ -80,17 +82,18 @@ Other major areas provide their own starting points:
 Whether you read a page yourself or ask an AI agent to read it, the examples need to work. We reviewed and tested documentation across the site, comparing descriptions with source code and running examples against the latest OpenSearch version. Here are some highlights:
 
 - **[Installation guides](https://docs.opensearch.org/latest/install-and-configure/):** We followed each installation guide step by step (Docker, tarball, RPM, Debian, Windows, Helm, Ansible, and the Kubernetes Operator) and fixed every step that didn't work.
-- **[Language client guides](https://docs.opensearch.org/latest/clients/):** We rewrote and tested the guides for all eight clients: Java, Python, JavaScript, Go, Ruby, PHP, Rust, and .NET. Each guide documents the current client release and uses the same example in every language, so you can compare clients or switch between them.
-- **[Data Prepper](https://docs.opensearch.org/latest/data-prepper/):** We compared every Data Prepper source, processor, sink, and buffer page against the source code. We documented 326 missing settings across 36 plugin pages, tested each new setting in a running Data Prepper pipeline, and corrected setting names, defaults, and examples.
-- **[OpenSearch Dashboards](https://docs.opensearch.org/latest/dashboards/):** We updated step-by-step procedures and screenshots to match the current UI. We also audited the 275 documentation links in OpenSearch Dashboards itself and found that 246 were out of date. We fixed 241 of them upstream, so help links in new OpenSearch Dashboards releases open the correct documentation page.
+- **[Language client guides](https://docs.opensearch.org/latest/clients/):** We rewrote and tested the guides for all eight clients: Java, Python, JavaScript, Go, Ruby, PHP, Rust, and .NET. Each guide documents the current client release and uses the same example in every language.
+- **[Data Prepper](https://docs.opensearch.org/latest/data-prepper/):** We compared every Data Prepper source, processor, sink, and buffer page against the source code. We documented 326 missing settings for 36 plugins, tested each new setting in a running Data Prepper pipeline, and corrected setting names, defaults, and examples.
+- **[OpenSearch Dashboards](https://docs.opensearch.org/latest/dashboards/):** We updated step-by-step procedures and screenshots to match the current UI. We also audited the 275 documentation links in OpenSearch Dashboards itself and found that 246 were out of date. We fixed 241 of them in the product, so help links in new OpenSearch Dashboards releases open the correct documentation page.
 - **[Logstash](https://docs.opensearch.org/latest/tools/logstash/):** We rewrote the documentation and tested every example against OpenSearch 3.9.0, Logstash OSS 8.19.23, and an Amazon OpenSearch Service domain. The installation instructions now use the tarball and Docker instead of a discontinued image.
+- **[Jaeger trace analytics](https://docs.opensearch.org/latest/observing-your-data/trace/trace-analytics-jaeger/):** In the previous Docker Compose example, Jaeger didn't store any trace data in OpenSearch, a problem first reported in 2023. We rewrote the example for Jaeger v2 and the current OpenSearch version, and trace data from the example application now appears in trace analytics.
 - **[Rolling upgrade lab](https://docs.opensearch.org/latest/migrate-or-upgrade/rolling-upgrade/rolling-upgrade-lab/):** The previous lab upgraded a 1.3.7 cluster to 2.5.0, and its steps don't apply to 3.x. The updated lab upgrades a 2.19.6 cluster to 3.9.0.
 
-### Style rules and the checks that enforce them
+### Style rules and the verifications that enforce them
 
-Because hundreds of community members contribute to the documentation, we published the [OpenSearch Content Style Guide](https://style-guide.opensearch.org/) to keep pages written by different authors consistent. The style guide includes information about writing documentation, blog posts, UI text, and error messages. For example, you can check grammar, punctuation, and capitalization rules in the [Writing Guide](https://style-guide.opensearch.org/WRITING_GUIDE.html); find the syntax for callouts, tables, and code blocks in the [Markdown Formatting Guide](https://style-guide.opensearch.org/MARKDOWN_FORMATTING_GUIDE.html); or follow the [API Style Guide](https://style-guide.opensearch.org/API_STYLE_GUIDE.html) to structure an API reference page. The style guide is searchable, so you can quickly check how to write a term correctly.
+Hundreds of community members contribute to the documentation, so we published the [OpenSearch Content Style Guide](https://style-guide.opensearch.org/) to keep pages written by different authors consistent. The style guide includes information about writing documentation, blog posts, UI text, and error messages. You can check grammar, punctuation, and capitalization rules in the [Writing Guide](https://style-guide.opensearch.org/WRITING_GUIDE.html); learn the syntax for callouts, tables, and code blocks in the [Markdown Formatting Guide](https://style-guide.opensearch.org/MARKDOWN_FORMATTING_GUIDE.html); or follow the [API Style Guide](https://style-guide.opensearch.org/API_STYLE_GUIDE.html) to structure an API reference page. The style guide is searchable, so you can quickly confirm whether _command line_ needs a hyphen or whether _log in_ is one word or two.
 
-We also expanded the Vale rules that verify every pull request against the style guide. One new rule flags a sentence that introduces a table and ends in a colon instead of a period.
+We also expanded the [Vale](https://vale.sh/) rules that enforce the style guide and run automatically on every pull request. One new rule flags a sentence that introduces a table and ends in a colon instead of a period.
 
 ## How you can help
 
@@ -104,7 +107,7 @@ The following tips can help a documentation pull request pass review faster.
 
 Before you start writing, decide whether your content belongs in a blog post or in the documentation. If you're not sure, see [Blog post or documentation?](https://style-guide.opensearch.org/BLOG_STYLE_GUIDE.html#blog-post-or-documentation) in the Blog Style Guide. Content that readers will need to find months from now to complete a task belongs in the documentation.
 
-Whether you write documentation yourself or with an AI agent, these resources can help:
+Whether you write documentation yourself or with an AI agent, use the following resources:
 
 - Read the [published style guide](https://style-guide.opensearch.org/) or provide your agent with the [Markdown source files](https://github.com/opensearch-project/documentation-website/tree/main/style-guide).
 - Start from one of the [page templates](https://github.com/opensearch-project/documentation-website/tree/main/templates), such as the API or procedure template.
