@@ -16,7 +16,7 @@ If you haven't read the OpenSearch documentation recently, you'll find that much
 
 ![The Analyze API page in dark mode, showing the top menu, the left navigation, the page actions, and the On this page menu](/assets/media/blog-images/2026-11-09-whats-changed-in-the-opensearch-documentation/dark-mode.png)
 
-But the most important changes aren't the visual ones. At OpenSearchCon Europe 2024, attendees [shared feedback](https://opensearch.org/blog/so-you-want-better-opensearch-documentation/) about the problems they encountered with the OpenSearch documentation, and most of our work since then has focused on the content itself. Over the same period, the way you read and contribute to the documentation has also changed. Today, you might ask an AI agent to answer a question or draft a page, so the documentation needs to be complete, correct, and consistent for agents and humans alike.
+But the most important changes aren't the visual ones. The [So you want better OpenSearch documentation?](https://opensearch.org/blog/so-you-want-better-opensearch-documentation/) blog post described the problems that OpenSearchCon Europe 2024 attendees reported with the OpenSearch documentation. Most of our work since then has focused on addressing these problems in the content. Over the same period, the way you read and contribute to the documentation has also changed. Today, you might ask an AI agent to answer a question or draft a page, so the documentation needs to be complete, correct, and consistent for agents and humans alike.
 
 In this blog post, we'll present what's changed and how you can help us continue improving the documentation.
 
